@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../api";
+import "./AddEmployee.css";
 
 function AddEmployee({ onEmployeeAdded }) {
   const [formData, setFormData] = useState({
@@ -13,16 +14,28 @@ function AddEmployee({ onEmployeeAdded }) {
   });
 
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
 
   const handleChange = (event) => {
+    const { name, value } = event.target;
+
     setFormData({
       ...formData,
-      [event.target.name]: event.target.value,
+      [name]: value,
     });
+
+    setMessage("");
+    setMessageType("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (Number(formData.salary) < 0) {
+      setMessage("Salary cannot be negative.");
+      setMessageType("error");
+      return;
+    }
 
     try {
       await api.post("/employees/", {
@@ -31,6 +44,7 @@ function AddEmployee({ onEmployeeAdded }) {
       });
 
       setMessage("Employee added successfully!");
+      setMessageType("success");
 
       setFormData({
         name: "",
@@ -49,23 +63,34 @@ function AddEmployee({ onEmployeeAdded }) {
       console.error("Error adding employee:", error);
 
       setMessage(
-        error.response?.data?.detail || "Failed to add employee"
+        error.response?.data?.detail ||
+        "Failed to add employee"
       );
+
+      setMessageType("error");
     }
   };
 
   return (
-    <div className="form-section">
+    <section className="form-section">
+
       <div className="form-header">
-        <h2>Add New Employee</h2>
-        <p>Enter employee information below</p>
+        <div>
+          <h2>Add New Employee</h2>
+          <p>Enter employee information below</p>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="employee-form">
+      <form
+        onSubmit={handleSubmit}
+        className="employee-form"
+      >
 
         <div className="form-group">
-          <label>Name</label>
+          <label htmlFor="name">Full Name</label>
+
           <input
+            id="name"
             type="text"
             name="name"
             value={formData.name}
@@ -76,21 +101,25 @@ function AddEmployee({ onEmployeeAdded }) {
         </div>
 
         <div className="form-group">
-          <label>Email</label>
+          <label htmlFor="email">Email</label>
+
           <input
+            id="email"
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
-            placeholder="Enter email"
+            placeholder="Enter email address"
             required
           />
         </div>
 
         <div className="form-group">
-          <label>Phone</label>
+          <label htmlFor="phone">Phone</label>
+
           <input
-            type="text"
+            id="phone"
+            type="tel"
             name="phone"
             value={formData.phone}
             onChange={handleChange}
@@ -99,20 +128,24 @@ function AddEmployee({ onEmployeeAdded }) {
         </div>
 
         <div className="form-group">
-          <label>Department</label>
+          <label htmlFor="department">Department</label>
+
           <input
+            id="department"
             type="text"
             name="department"
             value={formData.department}
             onChange={handleChange}
-            placeholder="e.g. IT"
+            placeholder="e.g. IT, HR, Finance"
             required
           />
         </div>
 
         <div className="form-group">
-          <label>Designation</label>
+          <label htmlFor="designation">Designation</label>
+
           <input
+            id="designation"
             type="text"
             name="designation"
             value={formData.designation}
@@ -123,8 +156,10 @@ function AddEmployee({ onEmployeeAdded }) {
         </div>
 
         <div className="form-group">
-          <label>Salary</label>
+          <label htmlFor="salary">Salary</label>
+
           <input
+            id="salary"
             type="number"
             name="salary"
             value={formData.salary}
@@ -137,8 +172,12 @@ function AddEmployee({ onEmployeeAdded }) {
         </div>
 
         <div className="form-group">
-          <label>Joining Date</label>
+          <label htmlFor="joining_date">
+            Joining Date
+          </label>
+
           <input
+            id="joining_date"
             type="date"
             name="joining_date"
             value={formData.joining_date}
@@ -147,18 +186,26 @@ function AddEmployee({ onEmployeeAdded }) {
           />
         </div>
 
-        <button type="submit" className="submit-btn">
-          Add Employee
-        </button>
+        <div className="form-actions">
+
+          <button
+            type="submit"
+            className="submit-btn"
+          >
+            Add Employee
+          </button>
+
+        </div>
 
       </form>
 
       {message && (
-        <p className="form-message">
+        <div className={`form-message ${messageType}`}>
           {message}
-        </p>
+        </div>
       )}
-    </div>
+
+    </section>
   );
 }
 
